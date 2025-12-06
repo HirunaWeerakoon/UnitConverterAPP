@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.RowColumnParentData.weight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -70,9 +69,49 @@ fun UnitConverter() {
 
     // Helper function to calculate (We will write the math logic next)
     fun convertUnits() {
-        val inputDouble = inputValue.toDoubleOrNull() ?: 0.0
-        val result = (inputDouble * conversionFactor.value * 100.0 / oConversionFactor.value) / 100.0
-        outputValue = result.toString()
+        var inputDouble = inputValue.toDoubleOrNull() ?: 0.0
+        when (inputUnit) {
+            "Meters" -> {
+                conversionFactor.value = 1.00
+            }
+            "Kilometers" -> {
+                conversionFactor.value = 1000.00
+            }
+            "Millimeters" -> {
+                conversionFactor.value = 0.0001
+            }
+            "Centimeters" -> {
+                conversionFactor.value = 0.001
+            }
+            "Feet" -> {
+                conversionFactor.value = 0.3048
+            }
+            "Inches" -> {
+                conversionFactor.value = 0.0254
+            }
+        }
+        when (outputUnit) {
+            "Meters" -> {
+                oConversionFactor.value = 1.00
+            }
+            "Kilometers" -> {
+                oConversionFactor.value = 0.001
+            }
+            "Millimeters" -> {
+                oConversionFactor.value = 1000.00
+            }
+            "Centimeters" -> {
+                oConversionFactor.value = 100.00
+            }
+            "Feet" -> {
+                oConversionFactor.value = 3.2808
+            }
+            "Inches" -> {
+                oConversionFactor.value = 39.3701
+            }
+        }
+        outputValue = (inputDouble * conversionFactor.value / oConversionFactor.value).toString()
+
     }
 
     // 3. UI
@@ -100,10 +139,6 @@ fun UnitConverter() {
 
         Spacer(modifier = Modifier.padding(16.dp))
 
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
             // INPUT UNIT DROPDOWN
             UnitDropDown(
                 label = "Input",
@@ -131,7 +166,7 @@ fun UnitConverter() {
                     convertUnits()
                 }
             )
-        }
+
 
         Spacer(modifier = Modifier.padding(16.dp))
 
@@ -147,12 +182,13 @@ fun UnitDropDown(
     label: String,
     selectedUnit: String,           // Input: Parent tells us what to show
     expanded: Boolean,              // Input: Parent tells us if we are open
+    modifier: Modifier = Modifier,
     onExpandChange: (Boolean) -> Unit, // Output: We ask parent to open/close us
     onUnitSelected: (String) -> Unit   // Output: We tell parent what user picked
 ) {
-    val units = listOf("Meters", "Kilometers", "Millimeters", "Feet", "Inches")
+    val units = listOf("Meters", "Kilometers", "Millimeters", "Feet", "Inches","Centimeters")
 
-    Column(modifier = Modifier.weight(1f)) { // weight(1f) works because it's in a Row
+    Column {
         OutlinedTextField(
             value = selectedUnit,
             onValueChange = {}, // Read-only
